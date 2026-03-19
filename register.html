@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register – realstatecoach.ph</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d2d45; --navy-mid: #1a4a6b; --accent: #1a6fa8;
+    --white: #ffffff; --text: #0d2d45; --muted: #7a9bb5;
+    --border: #d4e4f0; --error: #e05c5c;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #eef3f7;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 0;
+  }
+  .shell {
+    width: 900px; max-width: 98vw;
+    background: var(--white); border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(13,45,69,.18);
+    display: flex; overflow: hidden; min-height: 560px;
+  }
+  .panel-left {
+    flex: 1; padding: 48px 52px;
+    display: flex; flex-direction: column; justify-content: center;
+    overflow-y: auto; max-height: 92vh;
+  }
+  .panel-right {
+    width: 340px; flex-shrink: 0;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .panel-right::before {
+    content: ''; position: absolute;
+    width: 320px; height: 320px; border-radius: 50%;
+    background: rgba(255,255,255,.04); top: -80px; right: -80px;
+  }
+  .panel-right::after {
+    content: ''; position: absolute;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(255,255,255,.04); bottom: -50px; left: -50px;
+  }
+  .brand {
+    font-family: 'DM Serif Display', serif; font-size: 28px;
+    color: var(--white); text-align: center;
+    position: relative; z-index: 1; line-height: 1.3;
+  }
+  .brand span {
+    display: block; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 300; color: rgba(255,255,255,.5);
+    margin-top: 6px; letter-spacing: 1px; text-transform: uppercase;
+  }
+
+  /* === VIEWS === */
+  .view { display: none; animation: fadeIn .3s ease; }
+  .view.active { display: flex; flex-direction: column; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* === STEP DOTS === */
+  .steps { display: flex; gap: 6px; margin-bottom: 24px; }
+  .step-dot { height: 4px; border-radius: 2px; transition: all .3s; }
+  .step-dot.done  { width: 28px; background: var(--navy); }
+  .step-dot.active{ width: 28px; background: var(--accent); }
+  .step-dot.pending{ width: 16px; background: var(--border); }
+
+  /* === TYPOGRAPHY === */
+  .step-title { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px; margin: 14px 0 10px;
+  }
+
+  /* === FORM === */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 500;
+    color: var(--muted); margin-bottom: 5px;
+    letter-spacing: .3px; text-transform: uppercase;
+  }
+  .field input, .field select {
+    width: 100%; padding: 10px 13px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: var(--text); background: #fff; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,111,168,.1);
+  }
+  .field input.error { border-color: var(--error); }
+  .err-msg { font-size: 11px; color: var(--error); margin-top: 4px; display: none; }
+  .err-msg.show { display: block; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .phone-wrap { display: flex; gap: 8px; }
+  .flag-badge {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 13px; color: var(--text); white-space: nowrap;
+    background: #f8fbfd; flex-shrink: 0;
+  }
+  .phone-wrap input { flex: 1; }
+
+  /* === BUTTONS === */
+  .btn-primary {
+    width: 100%; padding: 13px;
+    background: var(--navy); color: #fff;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: background .2s, transform .1s; margin-top: 6px;
+  }
+  .btn-primary:hover { background: var(--navy-mid); }
+  .btn-primary:active { transform: scale(.99); }
+  .link-text { font-size: 13px; color: var(--muted); text-align: center; margin-top: 14px; }
+  .link-text a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .link-text a:hover { text-decoration: underline; }
+
+  /* === AVATAR UPLOAD === */
+  .avatar-wrap {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: #e8f0f6; border: 2px dashed var(--border);
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden; transition: border-color .2s;
+    position: relative;
+  }
+  .avatar-wrap:hover { border-color: var(--accent); }
+  .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .avatar-wrap .ph { font-size: 44px; color: var(--border); }
+  .avatar-wrap:hover .ph { color: var(--accent); }
+  .avatar-wrap input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .avatar-hint { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+
+  /* === PROFILE CARD === */
+  .profile-card {
+    background: var(--navy); padding: 28px 24px;
+    border-radius: 16px; color: #fff; text-align: center; margin-bottom: 18px;
+  }
+  .p-avatar {
+    width: 84px; height: 84px; border-radius: 50%;
+    margin: 0 auto 12px; border: 3px solid rgba(255,255,255,.3);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    font-size: 34px; background: rgba(255,255,255,.12);
+  }
+  .p-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .p-name { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 4px; }
+  .p-sub  { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.6; }
+  .btn-edit {
+    display: inline-block; margin-top: 14px; padding: 7px 20px;
+    background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+    border-radius: 20px; font-size: 12px; color: #fff;
+    cursor: pointer; transition: background .2s;
+  }
+  .btn-edit:hover { background: rgba(255,255,255,.25); }
+
+  /* === EDIT PROFILE === */
+  .edit-avatar-section { text-align: center; margin-bottom: 18px; }
+  .edit-avatar-section .avatar-wrap { margin-bottom: 6px; }
+  .upload-label { font-size: 12px; color: var(--muted); }
+
+  /* === TOAST === */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy); color: #fff;
+    padding: 12px 24px; border-radius: 10px; font-size: 14px;
+    opacity: 0; transition: all .3s; pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 700px) {
+    .shell { flex-direction: column; }
+    .panel-right { width: 100%; height: 90px; }
+    .row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="panel-left">
+
+    <!-- STEP 1: Personal Info -->
+    <div class="view active" id="view-step1">
+      <div class="steps" id="dots-1"></div>
+      <div class="step-title">Personal Information</div>
+      <p class="subtitle">Tell us a bit about yourself</p>
+
+      <p class="section-label">Your Personal Details</p>
+      <div class="row-2">
+        <div class="field"><label>First Name</label><input type="text" id="s1-fname" placeholder="First name"></div>
+        <div class="field">
+          <label>Gender</label>
+          <select id="s1-gender">
+            <option value="">Select</option>
+            <option>Male</option><option>Female</option><option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Last Name</label><input type="text" id="s1-lname" placeholder="Last name"></div>
+        <div class="field"><label>Birthdate</label><input type="date" id="s1-bdate"></div>
+      </div>
+
+      <p class="section-label">Your Residential Address</p>
+      <div class="row-2">
+        <div class="field"><label>Street Address</label><input type="text" id="s1-street" placeholder="Street address"></div>
+        <div class="field"><label>City</label><input type="text" id="s1-city" placeholder="City"></div>
+      </div>
+      <div class="field"><label>Country</label><input type="text" id="s1-country" placeholder="Philippines"></div>
+
+      <p class="section-label">Contact Details</p>
+      <div class="field">
+        <label>Phone Number</label>
+        <div class="phone-wrap">
+          <div class="flag-badge">🇵🇭 +63</div>
+          <input type="tel" id="s1-phone" placeholder="Your phone number">
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goStep(2)">Next</button>
+      <p class="link-text">Already have an account? <a href="login.html">Sign in</a></p>
+    </div>
+
+    <!-- STEP 2: Password -->
+    <div class="view" id="view-step2">
+      <div class="steps" id="dots-2"></div>
+      <div class="step-title">Confirmation Password</div>
+      <p class="subtitle">Create a secure password for your account</p>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="s2-pass" placeholder="Enter a strong password">
+        <div class="err-msg" id="s2-pass-err">Password must be at least 8 characters.</div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" id="s2-confirm" placeholder="Repeat your password">
+        <div class="err-msg" id="s2-confirm-err">Passwords do not match.</div>
+      </div>
+
+      <button class="btn-primary" onclick="goStep(3)">Next</button>
+      <p class="link-text"><a onclick="goStep(1)" style="cursor:pointer;">← Back</a></p>
+    </div>
+
+    <!-- STEP 3: Avatar -->
+    <div class="view" id="view-step3">
+      <div class="steps" id="dots-3"></div>
+      <div class="step-title">Avatar</div>
+      <p class="subtitle">Upload a profile picture (optional)</p>
+
+      <div class="avatar-wrap" id="avatar-wrap">
+        <div class="ph">👤</div>
+        <img id="avatar-preview" src="" alt="avatar">
+        <input type="file" accept="image/*" onchange="previewAvatar(this)">
+      </div>
+      <p class="avatar-hint">Click to upload a photo</p>
+
+      <button class="btn-primary" onclick="completeRegistration()">Next</button>
+      <p class="link-text"><a onclick="goBack(2)" style="cursor:pointer;">← Back</a></p>
+    </div>
+
+    <!-- STEP 4: My Profile -->
+    <div class="view" id="view-profile">
+      <div class="profile-card">
+        <div class="p-avatar" id="p-avatar">👤</div>
+        <div class="p-name" id="p-name">—</div>
+        <div class="p-sub"  id="p-loc">—</div>
+        <div class="p-sub"  id="p-phone" style="margin-top:2px;">—</div>
+        <div class="btn-edit" onclick="showEdit()">Edit Profile</div>
+      </div>
+      <button class="btn-primary" onclick="window.location.href='login.html'">Continue to Sign In</button>
+    </div>
+
+    <!-- EDIT PROFILE -->
+    <div class="view" id="view-edit">
+      <div class="step-title" style="margin-bottom:4px;">My Profile</div>
+      <p class="subtitle">Personal Information</p>
+
+      <div class="edit-avatar-section">
+        <div class="avatar-wrap" id="edit-avatar-wrap">
+          <div class="ph" id="edit-ph">👤</div>
+          <img id="edit-avatar-preview" src="" alt="">
+          <input type="file" accept="image/*" onchange="previewEditAvatar(this)">
+        </div>
+        <div class="upload-label">Upload Image</div>
+      </div>
+
+      <p class="section-label">Your Personal Details</p>
+      <div class="row-2">
+        <div class="field"><label>First Name</label><input type="text" id="edit-fname"></div>
+        <div class="field">
+          <label>Gender</label>
+          <select id="edit-gender">
+            <option value="">Select</option>
+            <option>Male</option><option>Female</option><option>Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Last Name</label><input type="text" id="edit-lname"></div>
+        <div class="field"><label>Birthdate</label><input type="date" id="edit-bdate"></div>
+      </div>
+
+      <p class="section-label">Your Residential Address</p>
+      <div class="row-2">
+        <div class="field"><label>Street Address</label><input type="text" id="edit-street"></div>
+        <div class="field"><label>City</label><input type="text" id="edit-city"></div>
+      </div>
+      <div class="field"><label>Country</label><input type="text" id="edit-country"></div>
+
+      <p class="section-label">Contact Details</p>
+      <div class="field">
+        <label>Phone</label>
+        <div class="phone-wrap">
+          <div class="flag-badge">🇵🇭 +63</div>
+          <input type="tel" id="edit-phone">
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="saveEdit()">Save</button>
+    </div>
+
+  </div>
+
+  <div class="panel-right">
+    <div class="brand">realstatecoach<span>.ph</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const state = { fname:'', lname:'', gender:'', bdate:'', street:'', city:'', country:'Philippines', phone:'', pass:'', avatar:'' };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + id).classList.add('active');
+  }
+
+  function renderDots(elId, total, activeIdx) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = Array.from({length: total}, (_, i) => {
+      const cls = i < activeIdx ? 'done' : i === activeIdx ? 'active' : 'pending';
+      return `<div class="step-dot ${cls}"></div>`;
+    }).join('');
+  }
+
+  // Init dots on load
+  renderDots('dots-1', 3, 0);
+
+  function goBack(n) {
+    if (n === 2) { showView('step2'); renderDots('dots-2', 3, 1); }
+  }
+
+  function goStep(n) {
+    if (n === 1) { showView('step1'); renderDots('dots-1', 3, 0); return; }
+
+    if (n === 2) {
+      const fname = document.getElementById('s1-fname').value.trim();
+      const lname = document.getElementById('s1-lname').value.trim();
+      if (!fname || !lname) { showToast('Please fill in your name.'); return; }
+      Object.assign(state, {
+        fname, lname,
+        gender: document.getElementById('s1-gender').value,
+        bdate:  document.getElementById('s1-bdate').value,
+        street: document.getElementById('s1-street').value.trim(),
+        city:   document.getElementById('s1-city').value.trim(),
+        country:document.getElementById('s1-country').value.trim(),
+        phone:  document.getElementById('s1-phone').value.trim()
+      });
+      showView('step2'); renderDots('dots-2', 3, 1);
+      return;
+    }
+
+    if (n === 3) {
+      const pass    = document.getElementById('s2-pass').value;
+      const confirm = document.getElementById('s2-confirm').value;
+      document.getElementById('s2-pass-err').classList.remove('show');
+      document.getElementById('s2-confirm-err').classList.remove('show');
+      let ok = true;
+      if (pass.length < 8)  { document.getElementById('s2-pass-err').classList.add('show');    ok = false; }
+      if (pass !== confirm) { document.getElementById('s2-confirm-err').classList.add('show'); ok = false; }
+      if (ok) { state.pass = pass; showView('step3'); renderDots('dots-3', 3, 2); }
+    }
+  }
+
+  function previewAvatar(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      state.avatar = e.target.result;
+      const img = document.getElementById('avatar-preview');
+      img.src = e.target.result; img.style.display = 'block';
+      document.querySelector('#avatar-wrap .ph').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function previewEditAvatar(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      state.avatar = e.target.result;
+      const img = document.getElementById('edit-avatar-preview');
+      img.src = e.target.result; img.style.display = 'block';
+      document.getElementById('edit-ph').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function completeRegistration() {
+    renderProfile();
+    showView('profile');
+    showToast('Account created successfully!');
+  }
+
+  function renderProfile() {
+    document.getElementById('p-name').textContent  = `${state.fname} ${state.lname}`.trim() || '—';
+    document.getElementById('p-loc').textContent   = [state.street, state.city, state.country].filter(Boolean).join(', ') || '—';
+    document.getElementById('p-phone').textContent = state.phone ? '0' + state.phone : '—';
+    const d = document.getElementById('p-avatar');
+    d.innerHTML = state.avatar ? `<img src="${state.avatar}" alt="avatar">` : '👤';
+  }
+
+  function showEdit() {
+    document.getElementById('edit-fname').value   = state.fname;
+    document.getElementById('edit-lname').value   = state.lname;
+    document.getElementById('edit-gender').value  = state.gender;
+    document.getElementById('edit-bdate').value   = state.bdate;
+    document.getElementById('edit-street').value  = state.street;
+    document.getElementById('edit-city').value    = state.city;
+    document.getElementById('edit-country').value = state.country;
+    document.getElementById('edit-phone').value   = state.phone;
+    const img = document.getElementById('edit-avatar-preview');
+    const ph  = document.getElementById('edit-ph');
+    if (state.avatar) { img.src = state.avatar; img.style.display = 'block'; ph.style.display = 'none'; }
+    else { img.style.display = 'none'; ph.style.display = 'block'; }
+    showView('edit');
+  }
+
+  function saveEdit() {
+    Object.assign(state, {
+      fname:   document.getElementById('edit-fname').value.trim(),
+      lname:   document.getElementById('edit-lname').value.trim(),
+      gender:  document.getElementById('edit-gender').value,
+      bdate:   document.getElementById('edit-bdate').value,
+      street:  document.getElementById('edit-street').value.trim(),
+      city:    document.getElementById('edit-city').value.trim(),
+      country: document.getElementById('edit-country').value.trim(),
+      phone:   document.getElementById('edit-phone').value.trim()
+    });
+    renderProfile();
+    showToast('Profile saved!');
+    showView('profile');
+  }
+</script>
+</body>
+</html>
